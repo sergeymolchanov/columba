@@ -202,6 +202,7 @@ object ConfigFileParser {
             "AutoInterface" -> parseAutoInterface(name, params)
             "TCPClientInterface" -> parseTCPClientInterface(name, params)
             "RNodeInterface" -> parseRNodeInterface(name, params)
+            "HttpPacketInterface" -> parseHttpPacketInterface(name, params)
             else -> {
                 Log.w(TAG, "Unknown interface type: $type for interface: $name")
                 null
@@ -237,6 +238,18 @@ object ConfigFileParser {
             targetHost = targetHost,
             targetPort = targetPort,
             mode = params["mode"] ?: "full",
+        )
+    }
+
+    private fun parseHttpPacketInterface(
+        name: String,
+        params: Map<String, String>,
+    ): InterfaceConfig.HttpPacket? {
+        val url = params["url"] ?: return null
+        return InterfaceConfig.HttpPacket(
+            name = name,
+            enabled = true,
+            url = url,
         )
     }
 

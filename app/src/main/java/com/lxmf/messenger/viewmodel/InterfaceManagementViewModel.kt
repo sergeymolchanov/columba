@@ -111,6 +111,8 @@ data class InterfaceConfigState(
     val stAlock: String = "",
     // Long-term airtime limit % (optional)
     val ltAlock: String = "",
+    // HttpPacket
+    val url: String = "",
     // Common fields
     val mode: String = "roaming",
     // Validation
@@ -131,6 +133,7 @@ data class InterfaceConfigState(
     val listenPortError: String? = null,
     val socksProxyHostError: String? = null,
     val socksProxyPortError: String? = null,
+    val urlError: String? = null,
 )
 
 /**
@@ -788,6 +791,15 @@ class InterfaceManagementViewModel
                         }
                     }
                 }
+
+                "HttpPacket" -> {
+                    if (config.url.isBlank()) {
+                        _configState.value = _configState.value.copy(urlError = "URL is required")
+                        isValid = false
+                    } else {
+                        _configState.value = _configState.value.copy(urlError = null)
+                    }
+                }
             }
 
             return isValid
@@ -870,6 +882,14 @@ class InterfaceManagementViewModel
                         mode = config.mode,
                     )
 
+                is InterfaceConfig.HttpPacket ->
+                    InterfaceConfigState(
+                        name = config.name,
+                        type = "HttpPacket",
+                        enabled = config.enabled,
+                        url = config.url,
+                    )
+
                 else -> InterfaceConfigState() // Default for unsupported types
             }
         }
@@ -946,6 +966,13 @@ class InterfaceManagementViewModel
                         listenIp = state.listenIp.trim(),
                         listenPort = state.listenPort.toIntOrNull() ?: 4242,
                         mode = state.mode,
+                    )
+
+                "HttpPacket" ->
+                    InterfaceConfig.HttpPacket(
+                        name = state.name.trim(),
+                        enabled = state.enabled,
+                        url = state.url.trim(),
                     )
 
                 else -> throw IllegalArgumentException("Unsupported interface type: ${state.type}")

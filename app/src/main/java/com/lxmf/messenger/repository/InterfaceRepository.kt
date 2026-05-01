@@ -433,6 +433,19 @@ class InterfaceRepository
                         )
                     }
 
+                    "HttpPacketInterface" -> {
+                        val url = json.optString("url", "")
+                        if (url.isBlank()) {
+                            Log.e(TAG, "Empty HttpPacket url in database")
+                            error("Empty HttpPacket url")
+                        }
+                        InterfaceConfig.HttpPacket(
+                            name = entity.name,
+                            enabled = entity.enabled,
+                            url = url,
+                        )
+                    }
+
                     else -> {
                         Log.e(TAG, "Unknown interface type in database: ${entity.type}")
                         throw IllegalArgumentException("Unknown interface type: ${entity.type}")

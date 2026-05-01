@@ -1642,6 +1642,13 @@ class ReticulumWrapper:
                 config_lines.append(f"    ble_scan_duration_ms = {iface.get('ble_scan_duration_ms', 10000)}")
                 config_lines.append(f"    ble_advertising_refresh_interval_ms = {iface.get('ble_advertising_refresh_interval_ms', 60000)}")
 
+            elif iface_type == "HttpPacket":
+                config_lines.append("    type = HttpPacket")
+                config_lines.append("    enabled = yes")
+                url = iface.get("url", "") or ""
+                if url:
+                    config_lines.append(f"    url = {url}")
+
             else:
                 log_warning("ReticulumWrapper", "_create_config_file", f"WARNING: Unknown interface type: {iface_type}")
                 continue
@@ -1933,6 +1940,30 @@ class ReticulumWrapper:
                 with open(android_ble_driver_dest, 'wb') as f:
                     f.write(android_ble_driver_bytes)
                 log_info("ReticulumWrapper", "initialize", f"✓ Deployed AndroidBLEDriver to {android_ble_driver_dest}")
+
+                # Deploy HttpPacket stub interface (external RNS module; source next to rnode_interface.py)
+                log_debug("ReticulumWrapper", "initialize", "Deploying HttpPacket interface module")
+                http_packet_bytes = None
+                try:
+                    _http_src = os.path.join(os.path.abspath(os.path.dirname(__file__)), "http_packet_interface.py")
+                    with open(_http_src, "rb") as hf:
+                        http_packet_bytes = hf.read()
+                except OSError:
+                    try:
+                        import importlib.util
+                        _hp_spec = importlib.util.find_spec("http_packet_interface")
+                        if _hp_spec and _hp_spec.origin:
+                            with open(_hp_spec.origin, "rb") as hf:
+                                http_packet_bytes = hf.read()
+                    except OSError:
+                        pass
+                if http_packet_bytes:
+                    http_packet_dest = os.path.join(interfaces_dir, "HttpPacket.py")
+                    with open(http_packet_dest, 'wb') as f:
+                        f.write(http_packet_bytes)
+                    log_info("ReticulumWrapper", "initialize", f"✓ Deployed HttpPacket interface to {http_packet_dest}")
+                else:
+                    log_warning("ReticulumWrapper", "initialize", "Could not load http_packet_interface.py for deployment")
 
                 # Create __init__.py in drivers directory
                 init_dest = os.path.join(drivers_dir, "__init__.py")
@@ -3068,7 +3099,7 @@ class ReticulumWrapper:
                 log_debug("ReticulumWrapper", "_on_lxmf_delivery",
                          f"Skipping regular message processing for {skip_reason} message")
                 return
-            
+
             # Skip truly empty messages (probe messages for link speed measurement)
             # These have no text content and no meaningful fields (image, file, telemetry, etc.)
             meaningful_fields = {
@@ -3082,7 +3113,7 @@ class ReticulumWrapper:
             has_meaningful_fields = False
             if hasattr(lxmf_message, 'fields') and lxmf_message.fields:
                 has_meaningful_fields = any(f in lxmf_message.fields for f in meaningful_fields)
-            
+
             if not has_text_content and not has_meaningful_fields:
                 log_debug("ReticulumWrapper", "_on_lxmf_delivery",
                          f"Skipping empty probe message from {lxmf_message.source_hash.hex()[:16]}")
@@ -6447,15 +6478,15 @@ class ReticulumWrapper:
     def establish_link(self, dest_hash: bytes, timeout_seconds: float = 10.0) -> Dict:
         """
         Establish a link to a destination for real-time connectivity.
-        
+
         This is used to:
         1. Show "Online" status when link is active
         2. Enable instant link speed probing for transfer time estimates
-        
+
         Args:
             dest_hash: Destination hash as bytes (16 bytes)
             timeout_seconds: How long to wait for link establishment
-            
+
         Returns:
             Dict with:
             - success: True if link is now active
@@ -6465,13 +6496,13 @@ class ReticulumWrapper:
         """
         if not RETICULUM_AVAILABLE or not self.router:
             return {"success": False, "link_active": False, "error": "Not initialized"}
-        
+
         try:
             dest_hash = bytes(dest_hash)
             dest_hash_hex = dest_hash.hex()
-            log_info("ReticulumWrapper", "establish_link", 
+            log_info("ReticulumWrapper", "establish_link",
                      f"Establishing link to {dest_hash_hex[:16]}...")
-            
+
             # Check if link already exists (in direct_links OR backchannel_links)
             # Links are bidirectional, so either direction counts
             link = None
@@ -6544,14 +6575,14 @@ class ReticulumWrapper:
                     self.router.backchannel_links.pop(dest_hash, None)
                     self.router.backchannel_links.pop(dest_hash_hex, None)
                     link = None
-            
+
             # No existing link - try to establish one
             # The recipient's LXMF router will accept incoming links to lxmf.delivery
-            
+
             # DEBUG: Log target hash
             log_debug("ReticulumWrapper", "establish_link",
                      f"Target dest_hash: {dest_hash_hex}")
-            
+
             # Try to recall identity using multiple methods (matching send_lxmf_message pattern)
             recipient_identity = None
             try:
@@ -6580,11 +6611,11 @@ class ReticulumWrapper:
                 log_warning("ReticulumWrapper", "establish_link",
                            f"Cannot establish link - identity not known for {dest_hash_hex[:16]}")
                 return {"success": False, "link_active": False, "error": "Identity not known"}
-            
+
             # DEBUG: Log recalled identity hash
             log_debug("ReticulumWrapper", "establish_link",
                      f"Recalled identity hash: {recipient_identity.hash.hex()}")
-            
+
             # Create destination for link (same as LXMF uses for DIRECT delivery)
             recipient_dest = RNS.Destination(
                 recipient_identity,
@@ -6593,7 +6624,7 @@ class ReticulumWrapper:
                 "lxmf",
                 "delivery"
             )
-            
+
             # DEBUG: Log created destination hash and compare
             created_hash = recipient_dest.hash.hex()
             hashes_match = recipient_dest.hash == dest_hash
@@ -6645,28 +6676,28 @@ class ReticulumWrapper:
                     log_warning("ReticulumWrapper", "establish_link",
                                f"No path available to {recipient_dest.hash.hex()[:16]}")
                     return {"success": False, "link_active": False, "error": "No path available"}
-            
+
             if not hashes_match:
                 log_warning("ReticulumWrapper", "establish_link",
                            f"HASH MISMATCH! Target={dest_hash_hex[:16]}, Created={created_hash[:16]}")
-            
+
             # Establish link using RNS.Link - matching LXMF's exact approach
             log_info("ReticulumWrapper", "establish_link",
                      f"Establishing new link to {dest_hash_hex[:16]}...")
-            
+
             # Create a flag to track establishment
             link_established = [False]
             link_rate = [None]
-            
+
             def on_link_established(link):
-                log_info("ReticulumWrapper", "establish_link", 
+                log_info("ReticulumWrapper", "establish_link",
                          f"Link callback: link to {dest_hash_hex[:16]} established!")
                 link_established[0] = True
                 link_rate[0] = link.get_establishment_rate()
-            
+
             # Create link with callback (like LXMF does)
             link = RNS.Link(recipient_dest, established_callback=on_link_established)
-            
+
             # Store in router.direct_links using created destination hash
             # (LXMF uses lxmessage.get_destination().hash which is the created destination's hash)
             self.router.direct_links[recipient_dest.hash] = link
@@ -6711,7 +6742,7 @@ class ReticulumWrapper:
                 if link.status != RNS.Link.ACTIVE:
                     if self.router.direct_links.get(recipient_dest.hash) is link:
                         self.router.direct_links.pop(recipient_dest.hash, None)
-            
+
         except Exception as e:
             # Clean up stored link if variables are in scope
             try:

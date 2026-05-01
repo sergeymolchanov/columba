@@ -89,6 +89,12 @@ fun InterfaceConfig.toJsonString(): String =
                     put("listen_port", listenPort)
                     put("mode", mode)
                 }.toString()
+
+        is InterfaceConfig.HttpPacket ->
+            JSONObject()
+                .apply {
+                    put("url", url)
+                }.toString()
     }
 
 /**

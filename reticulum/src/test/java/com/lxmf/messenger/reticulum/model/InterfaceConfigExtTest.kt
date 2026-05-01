@@ -317,4 +317,22 @@ class InterfaceConfigExtTest {
         val config = InterfaceConfig.TCPServer()
         assertEquals("TCPServer", config.typeName)
     }
+
+    @Test
+    fun `HttpPacket toJsonString contains url`() {
+        val config =
+            InterfaceConfig.HttpPacket(
+                name = "Hook",
+                enabled = true,
+                url = "https://example.com/rns",
+            )
+        val json = JSONObject(config.toJsonString())
+        assertEquals("https://example.com/rns", json.getString("url"))
+    }
+
+    @Test
+    fun `typeName returns correct type for HttpPacket`() {
+        val config = InterfaceConfig.HttpPacket(url = "https://a/")
+        assertEquals("HttpPacket", config.typeName)
+    }
 }

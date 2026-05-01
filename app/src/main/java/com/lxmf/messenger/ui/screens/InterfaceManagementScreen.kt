@@ -939,6 +939,7 @@ internal fun getInterfaceTypeLabel(type: String): String {
         "RNode" -> "RNode LoRa"
         "UDP" -> "UDP Interface"
         "AndroidBLE" -> "Bluetooth LE"
+        "HttpPacket" -> "HTTP Packet"
         else -> type
     }
 }
@@ -1068,6 +1069,11 @@ fun InterfaceTypeSelector(
                     title = "RNode LoRa",
                     description = "Connects to separate RNode hardware via BLE or Bluetooth Classic",
                     onClick = { onTypeSelected("RNode") },
+                )
+                InterfaceTypeOption(
+                    title = "HTTP Packet",
+                    description = "Experimental: URL setting only; packets are logged on receive (no I/O yet)",
+                    onClick = { onTypeSelected("HttpPacketInterface") },
                 )
 
                 // Collapsible Advanced section

@@ -130,6 +130,19 @@ fun InterfaceConfigDialog(
                     )
                 }
 
+                if (configState.type == "HttpPacketInterface") {
+                    OutlinedTextField(
+                        value = configState.url,
+                        onValueChange = { onConfigUpdate(configState.copy(url = it)) },
+                        label = { Text("URL *") },
+                        placeholder = { Text("https://example.com/endpoint") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        isError = configState.urlError != null,
+                        supportingText = configState.urlError?.let { { Text(it) } },
+                    )
+                }
+
                 // Enabled Toggle
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -173,13 +186,15 @@ fun InterfaceConfigDialog(
                             "RNode" -> RNodeFields(configState, onConfigUpdate)
                         }
 
-                        Divider()
+                        if (configState.type != "HttpPacketInterface") {
+                            Divider()
 
-                        // Interface Mode
-                        InterfaceModeSelector(
-                            selectedMode = configState.mode,
-                            onModeChange = { onConfigUpdate(configState.copy(mode = it)) },
-                        )
+                            // Interface Mode
+                            InterfaceModeSelector(
+                                selectedMode = configState.mode,
+                                onModeChange = { onConfigUpdate(configState.copy(mode = it)) },
+                            )
+                        }
                     }
                 }
             }
@@ -212,6 +227,7 @@ fun InterfaceTypeSelector(
             "TCPClient" to "TCP Client",
             "TCPServer" to "TCP Server",
             "AndroidBLE" to "Bluetooth LE",
+            "HttpPacketInterface" to "HTTP Packet",
         )
 
     ExposedDropdownMenuBox(

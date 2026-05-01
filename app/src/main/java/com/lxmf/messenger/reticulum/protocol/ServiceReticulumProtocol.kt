@@ -1176,6 +1176,11 @@ class ServiceReticulumProtocol(
                     ifaceJson.put("listen_port", iface.listenPort)
                     ifaceJson.put("mode", iface.mode)
                 }
+                is InterfaceConfig.HttpPacket -> {
+                    ifaceJson.put("type", "HttpPacket")
+                    ifaceJson.put("name", iface.name)
+                    ifaceJson.put("url", iface.url)
+                }
             }
             interfacesArray.put(ifaceJson)
         }

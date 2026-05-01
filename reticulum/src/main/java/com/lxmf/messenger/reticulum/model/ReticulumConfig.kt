@@ -231,6 +231,16 @@ sealed class InterfaceConfig {
         val listenPort: Int = 4242,
         val mode: String = "full",
     ) : InterfaceConfig()
+
+    /**
+     * HttpPacket — placeholder interface for future HTTP-based packet transport.
+     * Configured with a single URL string; Python side logs when [process_incoming] is invoked.
+     */
+    data class HttpPacket(
+        override val name: String = "HTTP Packet",
+        override val enabled: Boolean = true,
+        val url: String,
+    ) : InterfaceConfig()
 }
 
 enum class LogLevel {
