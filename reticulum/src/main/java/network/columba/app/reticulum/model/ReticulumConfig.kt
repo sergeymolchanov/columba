@@ -220,6 +220,22 @@ sealed class InterfaceConfig {
     ) : InterfaceConfig()
 
     /**
+     * HttpPacket - Placeholder HTTP packet transport interface.
+     * Current implementation is a stub and only logs lifecycle events.
+     *
+     * @param name User-friendly name for this interface
+     * @param enabled Whether this interface should be initialized
+     * @param url Target URL for the HTTP endpoint
+     * @param mode Interface mode: "full", "gateway", "access_point", "roaming", "boundary"
+     */
+    data class HttpPacket(
+        override val name: String = "HTTP Packet",
+        override val enabled: Boolean = true,
+        val url: String,
+        val mode: String = "full",
+    ) : InterfaceConfig()
+
+    /**
      * RNode - LoRa radio interface using RNode hardware.
      * Provides long-range, low-bandwidth communication.
      * Supports Bluetooth (Classic SPP or BLE), TCP/WiFi, or USB serial connections.

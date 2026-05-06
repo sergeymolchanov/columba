@@ -125,6 +125,19 @@ fun InterfaceConfigDialog(
                     )
                 }
 
+                if (configState.type == "HttpPacket") {
+                    OutlinedTextField(
+                        value = configState.url,
+                        onValueChange = { onConfigUpdate(configState.copy(url = it.trim())) },
+                        label = { Text("URL *") },
+                        placeholder = { Text("https://example.com/api") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        isError = configState.urlError != null,
+                        supportingText = configState.urlError?.let { { Text(it) } },
+                    )
+                }
+
                 // Enabled Toggle
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -163,6 +176,7 @@ fun InterfaceConfigDialog(
                         when (configState.type) {
                             "AutoInterface" -> AutoInterfaceFields(configState, onConfigUpdate)
                             "TCPClient" -> TCPClientFields(configState, onConfigUpdate)
+                            "HttpPacket" -> HttpPacketFields(configState, onConfigUpdate)
                             "TCPServer" -> TCPServerFields(configState, onConfigUpdate)
                             "AndroidBLE" -> AndroidBLEFields(configState, onConfigUpdate, scrollState)
                             "RNode" -> RNodeFields(configState, onConfigUpdate)
@@ -205,6 +219,7 @@ fun InterfaceTypeSelector(
         listOf(
             "AutoInterface" to "Auto Discovery",
             "TCPClient" to "TCP Client",
+            "HttpPacket" to "HTTP Packet",
             "TCPServer" to "TCP Server",
             "AndroidBLE" to "Bluetooth LE",
         )
@@ -397,6 +412,40 @@ fun TCPClientFields(
             )
         }
     }
+}
+
+@Composable
+fun HttpPacketFields(
+    configState: InterfaceConfigState,
+    onConfigUpdate: (InterfaceConfigState) -> Unit,
+) {
+    Text(
+        "HTTP Packet Configuration",
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+    )
+
+    OutlinedTextField(
+        value = configState.url,
+        onValueChange = { onConfigUpdate(configState.copy(url = it.trim())) },
+        label = { Text("URL") },
+        placeholder = { Text("https://example.com/api") },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        isError = configState.urlError != null,
+        supportingText = {
+            val error = configState.urlError
+            if (error != null) {
+                Text(error)
+            } else {
+                Text(
+                    "Stub interface: only lifecycle events are logged for now.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    )
 }
 
 @Composable

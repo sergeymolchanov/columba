@@ -8,6 +8,7 @@ enum class InterfaceType(
 ) {
     AUTO_INTERFACE("Local"),
     TCP_CLIENT("TCP"),
+    HTTP_PACKET("HTTP"),
     ANDROID_BLE("BLE"),
     RNODE("RNode"),
     UNKNOWN("Unknown"),
@@ -20,6 +21,7 @@ enum class InterfaceType(
          * - "AutoInterface[Local]", "AutoInterface[fe80::...]", or "Auto Discovery"
          * - "TCPInterface[192.168.1.100:4965]", "TCPClientInterface[...]",
          *   "TCPServerInterface[...]", or Backbone
+         * - "HttpPacket" or "HttpPacketInterface[...]"
          * - "BLE", "Bluetooth", or "AndroidBLE"
          * - Names containing "RNode"
          */
@@ -29,6 +31,7 @@ enum class InterfaceType(
             val name = interfaceName.lowercase()
             return when {
                 name.contains("autointerface") || name.contains("auto discovery") -> AUTO_INTERFACE
+                name.contains("httppacket") -> HTTP_PACKET
                 name.contains("tcpclient") || name.contains("tcpinterface") || name.contains("tcpserver") || name.contains("backbone") -> TCP_CLIENT
                 name.contains("rnode") -> RNODE
                 name.contains("ble") || name.contains("bluetooth") || name.contains("androidble") -> ANDROID_BLE

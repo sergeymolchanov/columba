@@ -36,6 +36,13 @@ fun InterfaceConfig.toJsonString(): String =
                     put("socks_proxy_port", socksProxyPort)
                 }.toString()
 
+        is InterfaceConfig.HttpPacket ->
+            JSONObject()
+                .apply {
+                    put("url", url)
+                    put("mode", mode)
+                }.toString()
+
         is InterfaceConfig.RNode ->
             JSONObject()
                 .apply {

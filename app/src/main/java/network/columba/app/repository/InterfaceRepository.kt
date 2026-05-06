@@ -256,6 +256,21 @@ class InterfaceRepository
                         )
                     }
 
+                    "HttpPacket" -> {
+                        val url = json.optString("url", "").trim()
+                        if (url.isBlank()) {
+                            Log.e(TAG, "Invalid HttpPacket URL in database: empty")
+                            error("Invalid HttpPacket URL: empty")
+                        }
+
+                        InterfaceConfig.HttpPacket(
+                            name = entity.name,
+                            enabled = entity.enabled,
+                            url = url,
+                            mode = json.optString("mode", "full"),
+                        )
+                    }
+
                     "RNode" -> {
                         val targetDeviceName = json.optString("target_device_name", "")
                         val connectionMode = json.optString("connection_mode", "classic")

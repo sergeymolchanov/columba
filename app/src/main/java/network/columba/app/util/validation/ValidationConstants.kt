@@ -155,6 +155,7 @@ object ValidationConstants {
             // TCP/Network parameters
             "target_host",
             "target_port",
+            "url",
             "listen_ip",
             "listen_port",
             "forward_ip",

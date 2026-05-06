@@ -479,6 +479,12 @@ fun InterfaceManagementScreen(
                             it.copy(type = type, name = "TCP Server", mode = "full")
                         }
                     }
+                    "HttpPacket" -> {
+                        viewModel.showAddDialog()
+                        viewModel.updateConfigState {
+                            it.copy(type = type, name = "HTTP Packet", mode = "full")
+                        }
+                    }
                     else -> {
                         viewModel.showAddDialog()
                         viewModel.updateConfigState { it.copy(type = type) }
@@ -995,6 +1001,7 @@ internal fun getInterfaceTypeLabel(type: String): String =
     when (type) {
         "AutoInterface" -> "Auto Discovery"
         "TCPClient" -> "TCP Client"
+        "HttpPacket" -> "HTTP Packet"
         "TCPServer" -> "TCP Server"
         "RNode" -> "RNode LoRa"
         "UDP" -> "UDP Interface"
@@ -1087,6 +1094,9 @@ private fun getInterfaceDescription(interfaceEntity: InterfaceEntity): String {
             val port = json.optInt("target_port", 4242)
             if (host.isNotBlank()) "$host:$port" else ""
         }
+        "HttpPacket" -> {
+            json.optString("url", "")
+        }
         "TCPServer" -> {
             val listenPort = json.optInt("listen_port", 4242)
             val (localIp, isYggdrasil) = getLocalIpAddress()
@@ -1152,6 +1162,11 @@ fun InterfaceTypeSelector(
                     title = "TCP Client",
                     description = "Connect to a remote Reticulum transport node",
                     onClick = { onTypeSelected("TCPClient") },
+                )
+                InterfaceTypeOption(
+                    title = "HTTP Packet",
+                    description = "Stub HTTP packet transport with configurable URL",
+                    onClick = { onTypeSelected("HttpPacket") },
                 )
                 InterfaceTypeOption(
                     title = "Bluetooth LE",

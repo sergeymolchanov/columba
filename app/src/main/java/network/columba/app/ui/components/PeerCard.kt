@@ -283,6 +283,7 @@ fun interfaceTypeIconData(type: InterfaceType): InterfaceTypeIconData? =
     when (type) {
         InterfaceType.AUTO_INTERFACE -> InterfaceTypeIconData(Icons.Default.Wifi, "WiFi")
         InterfaceType.TCP_CLIENT -> InterfaceTypeIconData(Icons.Default.Public, "Internet")
+        InterfaceType.HTTP_PACKET -> InterfaceTypeIconData(Icons.Default.Public, "HTTP Packet")
         InterfaceType.ANDROID_BLE -> InterfaceTypeIconData(Icons.Default.Bluetooth, "Bluetooth")
         InterfaceType.RNODE ->
             InterfaceTypeIconData(

@@ -149,6 +149,13 @@ object ConfigFileParser {
                                     is ValidationResult.Success -> value
                                 }
                             }
+                            "url" -> {
+                                if (value.isBlank()) {
+                                    Log.w(TAG, "Invalid url value: blank")
+                                    continue
+                                }
+                                value
+                            }
                             "device_name" -> {
                                 when (val nameResult = InputValidator.validateDeviceName(value)) {
                                     is ValidationResult.Error -> {
@@ -201,6 +208,7 @@ object ConfigFileParser {
         return when (type) {
             "AutoInterface" -> parseAutoInterface(name, params)
             "TCPClientInterface" -> parseTCPClientInterface(name, params)
+            "HttpPacketInterface" -> parseHttpPacketInterface(name, params)
             "RNodeInterface" -> parseRNodeInterface(name, params)
             else -> {
                 Log.w(TAG, "Unknown interface type: $type for interface: $name")
@@ -259,6 +267,19 @@ object ConfigFileParser {
             codingRate = params["codingrate"]?.toIntOrNull() ?: 5,
             stAlock = params["st_alock"]?.toDoubleOrNull(),
             ltAlock = params["lt_alock"]?.toDoubleOrNull(),
+            mode = params["mode"] ?: "full",
+        )
+    }
+
+    private fun parseHttpPacketInterface(
+        name: String,
+        params: Map<String, String>,
+    ): InterfaceConfig.HttpPacket? {
+        val url = params["url"] ?: return null
+        return InterfaceConfig.HttpPacket(
+            name = name,
+            enabled = true,
+            url = url,
             mode = params["mode"] ?: "full",
         )
     }

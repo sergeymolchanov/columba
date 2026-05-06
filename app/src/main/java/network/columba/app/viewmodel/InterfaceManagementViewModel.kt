@@ -92,6 +92,8 @@ data class InterfaceConfigState(
     // TCPClient fields
     val targetHost: String = "",
     val targetPort: String = "4242",
+    // HttpPacket fields
+    val url: String = "",
     val networkName: String = "",
     val passphrase: String = "",
     val passphraseVisible: Boolean = false,
@@ -132,6 +134,7 @@ data class InterfaceConfigState(
     val nameError: String? = null,
     val targetHostError: String? = null,
     val targetPortError: String? = null,
+    val urlError: String? = null,
     val discoveryPortError: String? = null,
     val dataPortError: String? = null,
     val deviceNameError: String? = null,
@@ -800,6 +803,19 @@ class InterfaceManagementViewModel
                     }
                 }
 
+                "HttpPacket" -> {
+                    if (_configState.value.url.trim().isEmpty()) {
+                        _configState.value = _configState.value.copy(urlError = "URL is required")
+                        isValid = false
+                    } else {
+                        _configState.value =
+                            _configState.value.copy(
+                                url = _configState.value.url.trim(),
+                                urlError = null,
+                            )
+                    }
+                }
+
                 "AndroidBLE" -> {
                     // VALIDATION: Validate device name (optional, but if provided must be valid)
                     if (config.deviceName.isNotBlank()) {
@@ -891,6 +907,15 @@ class InterfaceManagementViewModel
                         mode = config.mode,
                     )
 
+                is InterfaceConfig.HttpPacket ->
+                    InterfaceConfigState(
+                        name = config.name,
+                        type = "HttpPacket",
+                        enabled = config.enabled,
+                        url = config.url,
+                        mode = config.mode,
+                    )
+
                 is InterfaceConfig.AndroidBLE ->
                     InterfaceConfigState(
                         name = config.name,
@@ -972,6 +997,14 @@ class InterfaceManagementViewModel
                         socksProxyEnabled = state.socksProxyEnabled,
                         socksProxyHost = state.socksProxyHost.trim(),
                         socksProxyPort = state.socksProxyPort.toIntOrNull() ?: 9050,
+                    )
+
+                "HttpPacket" ->
+                    InterfaceConfig.HttpPacket(
+                        name = state.name.trim(),
+                        enabled = state.enabled,
+                        url = state.url.trim(),
+                        mode = state.mode,
                     )
 
                 "AndroidBLE" ->

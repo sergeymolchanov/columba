@@ -75,6 +75,7 @@ object InterfaceFormattingUtils {
             interfaceType == "RNode" && connectionMode == "ble" -> Icons.Default.Bluetooth to "RNode (BLE)"
             interfaceType == "RNode" -> Icons.Default.Bluetooth to "RNode (Classic)"
             interfaceType == "TCPClient" -> Icons.Default.Wifi to "TCP Client"
+            interfaceType == "HttpPacket" -> Icons.Default.Wifi to "HTTP Packet"
             interfaceType == "TCPServer" -> Icons.Default.Wifi to "TCP Server"
             interfaceType == "AndroidBLE" -> Icons.Default.Bluetooth to "Bluetooth LE"
             interfaceType == "AutoInterface" -> Icons.Default.SignalCellularAlt to "Auto Discovery"
