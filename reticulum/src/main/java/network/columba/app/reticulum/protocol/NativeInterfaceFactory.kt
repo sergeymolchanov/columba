@@ -375,16 +375,11 @@ internal object NativeInterfaceFactory {
                     ifacNetkey = config.passphrase,
                 )
 
-            is InterfaceConfig.HttpPacket -> {
-                Log.i(
-                    TAG,
-                    "HttpPacketInterface stub start requested: name=${config.name}, url=${config.url}",
-                )
+            is InterfaceConfig.HttpPacket ->
                 HttpPacketInterface(
                     name = config.name,
                     url = config.url,
                 )
-            }
 
             is InterfaceConfig.UDP ->
                 UDPInterface(

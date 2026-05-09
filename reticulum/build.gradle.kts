@@ -63,6 +63,9 @@ dependencies {
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
 
+    // HTTP transport for HttpPacketInterface
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
     // USB Serial for Android (mik3y) - handles FTDI, CP210x, PL2303, CH340, CDC-ACM protocols
     // Use api() so KotlinUSBBridge types are accessible to app module
     api("com.github.mik3y:usb-serial-for-android:3.7.0")
